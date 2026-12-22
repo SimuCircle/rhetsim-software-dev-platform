@@ -22,7 +22,7 @@ Components:
 $(catalog)
 
   all        build the whole env (kernel + opensbi + initramfs + relink)
-  simulator  rhetsim-cli from the release asset (not built here)
+  simulator  rhetsim from the release asset (not built here)
   opensbi    OpenSBI firmware for the instance (riscv-virt)
   kernel     Linux Image for the instance
   initramfs  prebuilt rootfs plus the NPU overlay (staged, not compiled)
@@ -34,8 +34,8 @@ EOF
 catalog() {
     cat <<'EOF'
   component   kind        product
-  all         build       whole env: bin/rhetsim-cli, fw_jump.bin, Image, initramfs
-  simulator   downloaded  inputs/<cli>/rhetsim-cli
+  all         build       whole env: bin/rhetsim, fw_jump.bin, Image, initramfs
+  simulator   downloaded  inputs/<cli>/rhetsim
   opensbi     build       <instance>/bin/fw_jump.bin
   kernel      build       <instance>/bin/Image
   initramfs   staged      <instance>/bin/initramfs.cpio (prebuilt + NPU overlay)
@@ -91,7 +91,7 @@ case "$COMPONENT" in
         cli_root="$(python3 -c \
             'import json,sys; print(json.load(open(sys.argv[1]))["cli"]["root"])' \
             "$INPUTS_DIR/release.json")"
-        cli="$cli_root/rhetsim-cli"
+        cli="$cli_root/rhetsim"
         require_file "$cli"
         log "simulator (downloaded): $cli"
         ;;

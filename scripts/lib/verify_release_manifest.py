@@ -74,7 +74,7 @@ def check_manifest(root: Path, args) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1:
         fail("schema_version must be 1")
-    expected_name = "rhetsim-cli" if args.kind == "cli" else "rhetsim-sdk-env"
+    expected_name = "rhetsim" if args.kind == "cli" else "rhetsim-sdk-env"
     if manifest.get("name") != expected_name:
         fail(f"name {manifest.get('name')!r} != {expected_name!r}")
     if args.version and manifest.get("version") != args.version:
@@ -121,8 +121,8 @@ def check_cli(root: Path, manifest: dict, args) -> None:
     deps = manifest.get("host", {}).get("runtime_dependencies")
     if not deps:
         fail("missing host.runtime_dependencies")
-    if not (root / "rhetsim-cli").is_file():
-        fail("missing rhetsim-cli")
+    if not (root / "rhetsim").is_file():
+        fail("missing rhetsim")
 
 
 def check_env(root: Path, manifest: dict, args) -> None:

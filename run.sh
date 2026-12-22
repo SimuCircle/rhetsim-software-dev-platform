@@ -13,7 +13,7 @@ usage() {
 usage: ./run.sh <command> [args]
 
 Commands:
-  fetch [opts]      fetch and verify the rhetsim-cli and env release assets
+  fetch [opts]      fetch and verify the rhetsim and env release assets
   build [<instance> [<component>]] [opts]
                     build the SDK components/environment; no component or
                     `all` builds everything, otherwise see `components`
@@ -23,10 +23,12 @@ Commands:
   publish [opts]    dry-run publication of the packaged SDK
   test [opts]       run the local release loop (fetch -> build -> scenario ->
                     package -> verify -> dry-run publish)
+  consumer [opts]   download released assets from GitHub and run the consumer CI loop
   help              show this help
 
 Examples:
   ./run.sh fetch --rhetsim-tarball PATH --env-tarball PATH
+  ./run.sh fetch --from-github --version 0.3.1
   ./run.sh build
   ./run.sh build riscv-virt
   ./run.sh build riscv-virt kernel
@@ -34,6 +36,7 @@ Examples:
   ./run.sh scenario --scenario hello
   ./run.sh package --sdk-version 0.0.1
   ./run.sh test --rhetsim-tarball PATH --env-tarball PATH
+  ./run.sh consumer --version 0.3.1
 
 Options are passed through to the underlying script; use
 `./run.sh <command> --help` for its detailed usage.
@@ -97,6 +100,9 @@ case "$cmd" in
             shift
         fi
         exec "$ROOT/scripts/tests/local-loop.sh" "$@"
+        ;;
+    consumer|consumer-ci)
+        exec "$ROOT/scripts/tests/consumer-ci.sh" "$@"
         ;;
     help|-h|--help)
         usage

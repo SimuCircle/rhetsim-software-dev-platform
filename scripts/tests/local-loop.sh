@@ -9,6 +9,11 @@ source "$ROOT/scripts/lib/common.sh"
 REFRESH=0
 SKIP_BUILD=0
 STEP_TIMEOUT="${SDK_LOOP_STEP_TIMEOUT:-3600}"
+VERSION=""
+FROM_GITHUB=0
+CLI_REPO=""
+ENV_REPO=""
+RELEASE_BASE_URL=""
 RHETSIM_TARBALL=""
 ENV_TARBALL=""
 while [ $# -gt 0 ]; do
@@ -17,12 +22,23 @@ while [ $# -gt 0 ]; do
         --skip-build) SKIP_BUILD=1; shift ;;
         --step-timeout) STEP_TIMEOUT="$2"; shift 2 ;;
         --step-timeout=*) STEP_TIMEOUT="${1#*=}"; shift ;;
+        --version) VERSION="$2"; shift 2 ;;
+        --version=*) VERSION="${1#*=}"; shift ;;
+        --from-github) FROM_GITHUB=1; shift ;;
+        --cli-repo) CLI_REPO="$2"; shift 2 ;;
+        --cli-repo=*) CLI_REPO="${1#*=}"; shift ;;
+        --env-repo) ENV_REPO="$2"; shift 2 ;;
+        --env-repo=*) ENV_REPO="${1#*=}"; shift ;;
+        --release-base-url) RELEASE_BASE_URL="$2"; shift 2 ;;
+        --release-base-url=*) RELEASE_BASE_URL="${1#*=}"; shift ;;
         --rhetsim-tarball) RHETSIM_TARBALL="$2"; shift 2 ;;
         --rhetsim-tarball=*) RHETSIM_TARBALL="${1#*=}"; shift ;;
         --env-tarball) ENV_TARBALL="$2"; shift 2 ;;
         --env-tarball=*) ENV_TARBALL="${1#*=}"; shift ;;
         --help|-h)
             echo "usage: $0 [--refresh] [--skip-build] [--step-timeout SEC]"
+            echo "          [--version VER] [--from-github] [--cli-repo OWNER/REPO]"
+            echo "          [--env-repo OWNER/REPO] [--release-base-url URL]"
             echo "          [--rhetsim-tarball PATH] [--env-tarball PATH]"
             exit 0
             ;;
@@ -60,6 +76,11 @@ run_step() {
 
 if [ "$REFRESH" -eq 1 ] || [ ! -f "$INPUTS_DIR/release.json" ]; then
     fetch_args=(--force)
+    [ -n "$VERSION" ] && fetch_args+=(--version "$VERSION")
+    [ "$FROM_GITHUB" -eq 1 ] && fetch_args+=(--from-github)
+    [ -n "$CLI_REPO" ] && fetch_args+=(--cli-repo "$CLI_REPO")
+    [ -n "$ENV_REPO" ] && fetch_args+=(--env-repo "$ENV_REPO")
+    [ -n "$RELEASE_BASE_URL" ] && fetch_args+=(--release-base-url "$RELEASE_BASE_URL")
     [ -n "$RHETSIM_TARBALL" ] && fetch_args+=(--rhetsim-tarball "$RHETSIM_TARBALL")
     [ -n "$ENV_TARBALL" ] && fetch_args+=(--env-tarball "$ENV_TARBALL")
     run_step fetch "$ROOT/scripts/fetch-release.sh" "${fetch_args[@]}"
@@ -116,7 +137,7 @@ PY
         make -C "$sdk/scenarios/hello" SDK_ROOT="$sdk" \
             CC="$sdk/toolchain/sysroot/bin/musl-gcc" OUT="$extract/hello" >/dev/null
         file "$extract/hello" | grep -q "ELF 64-bit LSB.*RISC-V"
-        timeout 300 "$sdk/bin/rhetsim-cli" "$ws/bin/platform.toml" \
+        timeout 300 "$sdk/bin/rhetsim" "$ws/bin/platform.toml" \
             --firmware "$ws/bin/fw_jump.bin" --kernel "$ws/bin/Image" \
             --initrd "$initrd" --dtb "$ws/bin/riscv-virt.dtb" \
             --batch --steps 4000000000 >"$extract/boot.log" 2>&1

@@ -2,10 +2,11 @@
 
 The repository has a top-level `./run.sh` for the development workflow
 (`fetch`, `build`/`env`, `components`, `scenario`, `package`, `publish`,
-`test`); it dispatches to `scripts/` and passes arguments through. `build`
-accepts an optional positional instance name and component, matching the
-dev-platform entry (`./run.sh build riscv-virt kernel`); `./run.sh
-components` lists the catalog.
+`test`, `consumer`); it dispatches to `scripts/` and passes arguments through.
+`build` accepts an optional positional instance name and component, matching
+the dev-platform entry (`./run.sh build riscv-virt kernel`); `./run.sh
+components` lists the catalog. `./run.sh consumer --version <ver>` downloads
+released assets from GitHub and runs the consumer CI loop.
 
 A packaged SDK bundle has its own `run.sh` below, which is different: it sets
 `RHETSIM_CLI`/`RHETSIM_SRC` and execs the env-provided `build.sh`.
@@ -16,7 +17,7 @@ rhetsim-<instance>-env<env-version>-sdk-<scenario>-v<sdk-version>/
 ├── LICENSE                # Apache-2.0 text
 ├── NOTICE                 # copyright and community attribution
 ├── manifest.json          # env/sdk versions, components, checksums, provenance
-├── bin/rhetsim-cli        # downloaded host simulator binary
+├── bin/rhetsim            # downloaded host simulator binary
 ├── toolchain/sysroot/     # cross toolchain/sysroot (musl-gcc)
 ├── env/                   # env definitions from the env asset
 ├── scripts/               # build recipes from the env asset

@@ -11,16 +11,18 @@ source "$ROOT/scripts/lib/common.sh"
 
 INSTANCE="riscv-virt"
 FORCE=0
-SOURCE_CACHE="${RHETSIM_SOURCE_CACHE:-/home/leo/leo/workspace/rhetsim-dev-platform/repos}"
+SOURCE_CACHE="${RHETSIM_SOURCE_CACHE:-}"
 SHARED_CACHE="${RHETSIM_SHARED_CACHE:-/home/leo/leo/workspace/rhetsim-dev-platform/workspace/shared}"
 FRESH=0
+SOURCE_CACHE_EXPLICIT=0
+[ -n "$SOURCE_CACHE" ] && SOURCE_CACHE_EXPLICIT=1
 while [ $# -gt 0 ]; do
     case "$1" in
         --instance) INSTANCE="$2"; shift 2 ;;
         --instance=*) INSTANCE="${1#*=}"; shift ;;
         --force) FORCE=1; shift ;;
-        --source-cache) SOURCE_CACHE="$2"; shift 2 ;;
-        --source-cache=*) SOURCE_CACHE="${1#*=}"; shift ;;
+        --source-cache) SOURCE_CACHE="$2"; SOURCE_CACHE_EXPLICIT=1; shift 2 ;;
+        --source-cache=*) SOURCE_CACHE="${1#*=}"; SOURCE_CACHE_EXPLICIT=1; shift ;;
         --shared-cache) SHARED_CACHE="$2"; shift 2 ;;
         --shared-cache=*) SHARED_CACHE="${1#*=}"; shift ;;
         --fresh) FRESH=1; shift ;;
@@ -40,8 +42,17 @@ version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vers
 cli_root="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["cli"]["root"])' "$INPUTS_DIR/release.json")"
 cli_build_id="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["cli"]["build_id"])' "$INPUTS_DIR/release.json")"
 env_root="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["env"]["root"])' "$INPUTS_DIR/release.json")"
-cli="$cli_root/rhetsim-cli"
+cli="$cli_root/rhetsim"
 require_file "$cli"
+if [ -z "$SOURCE_CACHE" ]; then
+    default_source_cache="/home/leo/leo/workspace/rhetsim-dev-platform/repos"
+    if [ -d "$default_source_cache" ]; then
+        SOURCE_CACHE="$default_source_cache"
+        SOURCE_CACHE_EXPLICIT=1
+    else
+        SOURCE_CACHE="$WORK_DIR/sources"
+    fi
+fi
 
 work="$WORK_DIR/env-$version"
 if [ -d "$work" ] && [ "$FORCE" -eq 0 ]; then
@@ -54,9 +65,18 @@ else
 fi
 
 if [ "$FRESH" -eq 0 ]; then
-    if [ -d "$SOURCE_CACHE" ] && [ ! -e "$work/repos" ]; then
-        ln -s "$SOURCE_CACHE" "$work/repos"
+    if [ -d "$SOURCE_CACHE" ] && { [ "$SOURCE_CACHE_EXPLICIT" -eq 1 ] || [ -n "$(ls -A "$SOURCE_CACHE" 2>/dev/null)" ]; }; then
+        if [ ! -e "$work/repos" ]; then
+            ln -s "$SOURCE_CACHE" "$work/repos"
+        fi
         log "component source cache: $SOURCE_CACHE"
+    else
+        mkdir -p "$SOURCE_CACHE"
+        if [ ! -e "$work/repos" ]; then
+            ln -s "$SOURCE_CACHE" "$work/repos"
+        fi
+        log "fetching pinned component sources into $SOURCE_CACHE"
+        (cd "$work" && ./run.sh fetch)
     fi
     if [ -d "$SHARED_CACHE" ]; then
         mkdir -p "$work/workspace"
@@ -78,11 +98,21 @@ for candidate in "$work"/workspace/shared/toolchain/rv64ima-*; do
         sysroot="$candidate/sysroot"
     fi
 done
+if [ -z "$sysroot" ] && [ -n "${RHETSIM_TOOLCHAIN_SYSROOT:-}" ] &&
+    [ -x "$RHETSIM_TOOLCHAIN_SYSROOT/bin/musl-gcc" ]; then
+    sysroot="$RHETSIM_TOOLCHAIN_SYSROOT"
+fi
+if [ -z "$sysroot" ] && [ -n "${NPU_CC:-}" ]; then
+    candidate="$(cd "$(dirname "$NPU_CC")/.." 2>/dev/null && pwd || true)"
+    if [ -n "$candidate" ] && [ -x "$candidate/bin/musl-gcc" ]; then
+        sysroot="$candidate"
+    fi
+fi
 [ -n "$sysroot" ] ||
     die "no toolchain sysroot found; build one with tools/toolchain/build-toolchain.sh"
 
 ws="$work/workspace/instances/$INSTANCE"
-require_file "$ws/bin/rhetsim-cli"
+require_file "$ws/bin/rhetsim"
 require_file "$ws/bin/Image"
 require_file "$ws/bin/initramfs.cpio"
 

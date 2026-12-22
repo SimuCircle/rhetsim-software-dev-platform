@@ -43,7 +43,7 @@ dev_platform_commit="$(python3 -c 'import json,sys; print(json.load(open(sys.arg
 rhetsim_commit="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["cli"]["commit"])' "$INPUTS_DIR/release.json")"
 cli_build_id="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["cli"]["build_id"])' "$INPUTS_DIR/release.json")"
 require_dir "$env_root/env"
-require_file "$cli_root/rhetsim-cli"
+require_file "$cli_root/rhetsim"
 require_dir "$sysroot/bin"
 require_dir "$ROOT/scenarios/$SCENARIO"
 
@@ -59,7 +59,7 @@ if [ -d "$pkg" ]; then
 fi
 mkdir -p "$pkg/bin" "$pkg/toolchain"
 
-cp -f "$cli_root/rhetsim-cli" "$pkg/bin/rhetsim-cli"
+cp -f "$cli_root/rhetsim" "$pkg/bin/rhetsim"
 cp -a "$sysroot" "$pkg/toolchain/sysroot"
 rm -f "$pkg/toolchain/sysroot/lib/musl-gcc.specs"
 cp -a "$env_root/env" "$pkg/env"
@@ -80,7 +80,7 @@ cat >"$pkg/run.sh" <<'EOF'
 # Run the SDK build recipes with the bundled simulator and reference platforms.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export RHETSIM_CLI="${RHETSIM_CLI:-$ROOT/bin/rhetsim-cli}"
+export RHETSIM_CLI="${RHETSIM_CLI:-$ROOT/bin/rhetsim}"
 export RHETSIM_SRC="${RHETSIM_SRC:-$ROOT}"
 exec "$ROOT/build.sh" "$@"
 EOF

@@ -1,0 +1,81 @@
+name: consumer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released SDK env version (for example 0.3.1)
+        required: true
+        default: "0.3.1"
+  repository_dispatch:
+    types: [rhetsim-release]
+
+concurrency:
+  group: consumer-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  consumer:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    container:
+      image: ghcr.io/simucircle/rhetsim-dev-platform:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    env:
+      VERSION: ${{ inputs.version || github.event.client_payload.version || '0.3.1' }}
+      RHETSIM_CLI_REPO: SimuCircle/rhetsim
+      RHETSIM_ENV_REPO: SimuCircle/rhetsim-dev-platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use HTTPS for component repository URLs
+        run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+
+      - name: Configure component repository access
+        env:
+          COMPONENT_TOKEN: ${{ secrets.COMPONENT_TOKEN }}
+        run: |
+          if [ -n "$COMPONENT_TOKEN" ]; then
+            umask 077
+            printf 'https://x-access-token:%s@github.com\n' "$COMPONENT_TOKEN" > "$HOME/.git-credentials"
+            chmod 600 "$HOME/.git-credentials"
+            git config --global credential.helper store
+          fi
+
+      - name: Restore component source cache
+        uses: actions/cache@v4
+        with:
+          path: work/sources
+          key: consumer-sources-${{ runner.os }}-${{ env.VERSION }}-${{ hashFiles('scripts/fetch-release.sh') }}
+          restore-keys: |
+            consumer-sources-${{ runner.os }}-
+
+      - name: Take ownership of restored source cache
+        run: |
+          if [ -d "$GITHUB_WORKSPACE/work/sources" ]; then
+            chown -R root:root "$GITHUB_WORKSPACE/work/sources"
+          fi
+
+      - name: Download release assets and run consumer loop
+        run: |
+          ./scripts/tests/consumer-ci.sh \
+            --version "$VERSION" \
+            --cli-repo "$RHETSIM_CLI_REPO" \
+            --env-repo "$RHETSIM_ENV_REPO"
+
+      - name: Upload consumer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: consumer-ci-evidence
+          path: |
+            logs/local-loop/
+            inputs/release.json
+          if-no-files-found: warn
