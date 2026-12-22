@@ -24,9 +24,6 @@ jobs:
     timeout-minutes: 120
     container:
       image: ghcr.io/simucircle/rhetsim-dev-platform:latest
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
       options: --user root
     env:
       VERSION: ${{ inputs.version || github.event.client_payload.version || '0.3.3' }}
