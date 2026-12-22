@@ -36,7 +36,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Use HTTPS for component repository URLs
-        run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
 
       - name: Configure component repository access
         env:
