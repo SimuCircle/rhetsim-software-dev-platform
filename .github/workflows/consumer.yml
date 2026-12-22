@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Released SDK env version (for example 0.3.1)
+        description: Released SDK env version (for example 0.3.2)
         required: true
-        default: "0.3.1"
+        default: "0.3.2"
   repository_dispatch:
     types: [rhetsim-release]
 
@@ -29,7 +29,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
       options: --user root
     env:
-      VERSION: ${{ inputs.version || github.event.client_payload.version || '0.3.1' }}
+      VERSION: ${{ inputs.version || github.event.client_payload.version || '0.3.2' }}
       RHETSIM_CLI_REPO: SimuCircle/rhetsim
       RHETSIM_ENV_REPO: SimuCircle/rhetsim-dev-platform
     steps:
