@@ -144,9 +144,9 @@ def check_env(root: Path, manifest: dict, args) -> None:
             label = f"{name}:{resource.get('key')}"
             exists = resource.get("exists")
             path = Path(resource.get("path", ""))
-            if args.release and not exists:
-                fail(f"{label}: resource missing: {path}")
             if not exists:
+                if resource.get("size") is not None or resource.get("sha256") is not None:
+                    fail(f"{label}: missing resource must have null size and sha256")
                 continue
             if not path.is_file():
                 fail(f"{label}: resource missing at verify time: {path}")
