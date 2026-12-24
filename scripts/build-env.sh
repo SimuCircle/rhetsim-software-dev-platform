@@ -70,6 +70,13 @@ if [ "$FRESH" -eq 0 ]; then
             ln -s "$SOURCE_CACHE" "$work/repos"
         fi
         log "component source cache: $SOURCE_CACHE"
+        if [ "$SOURCE_CACHE_EXPLICIT" -eq 0 ] &&
+            ! (cd "$work" && ./run.sh verify-lock >/dev/null 2>&1); then
+            log "source cache does not match pinned refs; fetching"
+            (cd "$work" && ./run.sh fetch)
+            (cd "$work" && ./run.sh verify-lock >/dev/null) ||
+                die "source cache does not match pinned refs after fetch"
+        fi
     else
         mkdir -p "$SOURCE_CACHE"
         if [ ! -e "$work/repos" ]; then

@@ -62,8 +62,6 @@ jobs:
         with:
           path: work/sources
           key: consumer-sources-${{ runner.os }}-${{ env.VERSION }}-${{ hashFiles('scripts/fetch-release.sh') }}
-          restore-keys: |
-            consumer-sources-${{ runner.os }}-
 
       - name: Take ownership of restored source cache
         run: |
