@@ -23,7 +23,8 @@ software (OpenSBI/Linux/initramfs) around the downloaded binary.
   `hello` → package → verify → dry-run publish.
 - The consumer CI downloads released assets from GitHub and runs the same
   loop end to end; see [Consumer CI](#consumer-ci).
-- The first SDK is `riscv-virt` / `hello`, env `0.3.3`, SDK `0.0.1`.
+- The first published SDK is `riscv-virt` / `hello`, env `0.3.3`, SDK `0.0.1`;
+  the default env version for fetch and consumer runs is now `0.3.4`.
 - Publishing is dry-run by default. Actual GitHub Releases require an explicit
   `--execute` (with `GH_TOKEN` and a clean tree) or the consumer workflow's
   `publish=true` opt-in; the default commands never create releases.
@@ -50,10 +51,10 @@ software (OpenSBI/Linux/initramfs) around the downloaded binary.
 
 ```bash
 # Assets can be passed explicitly, downloaded from GitHub, or left to the local dev-platform dist.
-./run.sh fetch --from-github --version 0.3.3
+./run.sh fetch --from-github --version 0.3.4
 ./run.sh fetch \
-  --rhetsim-tarball /path/to/rhetsim-0.3.3-x86_64.tar.gz \
-  --env-tarball /path/to/rhetsim-sdk-env-0.3.3.tar.gz
+  --rhetsim-tarball /path/to/rhetsim-0.3.4-x86_64.tar.gz \
+  --env-tarball /path/to/rhetsim-sdk-env-0.3.4.tar.gz
 
 ./run.sh build                       # build the SDK components/environment
 ./run.sh components                  # list buildable/provided components
@@ -143,13 +144,13 @@ The local loop runs offline from locally produced release assets:
 
 ```bash
 ./run.sh test \
-  --rhetsim-tarball /path/to/rhetsim-0.3.3-x86_64.tar.gz \
-  --env-tarball /path/to/rhetsim-sdk-env-0.3.3.tar.gz
+  --rhetsim-tarball /path/to/rhetsim-0.3.4-x86_64.tar.gz \
+  --env-tarball /path/to/rhetsim-sdk-env-0.3.4.tar.gz
 ```
 
 It verifies both assets, builds the SDK development environment, compiles
 and boots `hello`, packages
-`rhetsim-riscv-virt-env0.3.3-sdk-hello-v0.0.1.tar.gz`, verifies the
+`rhetsim-riscv-virt-env0.3.4-sdk-hello-v0.0.1.tar.gz`, verifies the
 extracted bundle, and dry-runs publication. Evidence is written to
 `logs/local-loop/local-loop.{json,md}`. Add `--publish` (with `GH_TOKEN` and
 a clean tree) to replace the dry-run step with `publish-sdk.sh --execute`.
@@ -174,9 +175,9 @@ The same flow can be run locally (for example against a mirror via
 `RHETSIM_RELEASE_BASE_URL`):
 
 ```bash
-./run.sh consumer --version 0.3.3
+./run.sh consumer --version 0.3.4
 # or
-./scripts/tests/local-loop.sh --refresh --from-github --version 0.3.3
+./scripts/tests/local-loop.sh --refresh --from-github --version 0.3.4
 ```
 
 ## SDK bundle
@@ -227,7 +228,7 @@ logs/             local loop evidence (gitignored)
 
 | Variable | Used by | Meaning |
 |---|---|---|
-| `RHETSIM_SDK_VERSION` | fetch | env asset version (default `0.3.3`) |
+| `RHETSIM_SDK_VERSION` | fetch | env asset version (default `0.3.4`) |
 | `RHETSIM_DEV_PLATFORM_RELEASES` | fetch | local dev-platform `workspace/dist/releases` |
 | `RHETSIM_CLI_REPO` | fetch | GitHub repository for CLI release assets (default `SimuCircle/rhetsim`) |
 | `RHETSIM_ENV_REPO` | fetch | GitHub repository for env release assets (default `SimuCircle/rhetsim-dev-platform`) |

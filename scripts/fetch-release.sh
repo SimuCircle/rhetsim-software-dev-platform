@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "$ROOT/scripts/lib/common.sh"
 
-VERSION="${RHETSIM_SDK_VERSION:-0.3.3}"
+VERSION="${RHETSIM_SDK_VERSION:-0.3.4}"
 DEV_RELEASES="${RHETSIM_DEV_PLATFORM_RELEASES:-/home/leo/leo/workspace/rhetsim-dev-platform/workspace/dist/releases}"
 CLI_REPO="${RHETSIM_CLI_REPO:-SimuCircle/rhetsim}"
 ENV_REPO="${RHETSIM_ENV_REPO:-SimuCircle/rhetsim-dev-platform}"

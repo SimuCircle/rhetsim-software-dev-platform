@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Released SDK env version (for example 0.3.3)
+        description: Released SDK env version (for example 0.3.4)
         required: true
-        default: "0.3.3"
+        default: "0.3.4"
       publish:
         description: "Publish the packaged scenario SDK to a GitHub Release"
         type: boolean
@@ -34,7 +34,7 @@ jobs:
         password: ${{ secrets.GHCR_TOKEN }}
       options: --user root
     env:
-      VERSION: ${{ inputs.version || github.event.client_payload.version || '0.3.3' }}
+      VERSION: ${{ inputs.version || github.event.client_payload.version || '0.3.4' }}
       PUBLISH: ${{ inputs.publish || github.event.client_payload.publish || 'false' }}
       RHETSIM_CLI_REPO: SimuCircle/rhetsim
       RHETSIM_ENV_REPO: SimuCircle/rhetsim-dev-platform
