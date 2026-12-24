@@ -60,7 +60,7 @@ software (OpenSBI/Linux/initramfs) around the downloaded binary.
 ./run.sh components                  # list buildable/provided components
 ./run.sh build riscv-virt kernel     # rebuild one component only
 ./run.sh scenario --scenario hello   # compile, boot and verify the scenario
-./run.sh package --sdk-version 0.0.1 # package the scenario SDK
+./run.sh package --sdk-version 0.0.2 # package the scenario SDK
 ./run.sh publish                     # dry-run the GitHub release
 ./run.sh publish --execute           # publish (requires GH_TOKEN, clean tree)
 ```
@@ -150,7 +150,7 @@ The local loop runs offline from locally produced release assets:
 
 It verifies both assets, builds the SDK development environment, compiles
 and boots `hello`, packages
-`rhetsim-riscv-virt-env0.3.4-sdk-hello-v0.0.1.tar.gz`, verifies the
+`rhetsim-riscv-virt-env0.3.4-sdk-hello-v0.0.2.tar.gz`, verifies the
 extracted bundle, and dry-runs publication. Evidence is written to
 `logs/local-loop/local-loop.{json,md}`. Add `--publish` (with `GH_TOKEN` and
 a clean tree) to replace the dry-run step with `publish-sdk.sh --execute`.
@@ -220,7 +220,7 @@ logs/             local loop evidence (gitignored)
 
 - The env version comes from the assets (`env/sdk.toml` in dev-platform);
   it identifies the environment contract.
-- The SDK version is independent (`--sdk-version`, default `0.0.1`).
+- The SDK version is independent (`--sdk-version`, default `0.0.2`).
 - The release tag is `<instance>-sdk-<scenario>-v<sdk-version>`; the asset is
   `rhetsim-<instance>-env<env-version>-sdk-<scenario>-v<sdk-version>.tar.gz`.
 
@@ -236,7 +236,7 @@ logs/             local loop evidence (gitignored)
 | `RHETSIM_SOURCE_CACHE` | env | component source cache (default: local dev-platform `repos/`, else `work/sources`) |
 | `RHETSIM_SHARED_CACHE` | env | build/toolchain cache (default: local dev-platform `workspace/shared`) |
 | `RHETSIM_TOOLCHAIN_SYSROOT` | env | explicit musl sysroot (fallback after shared cache; `NPU_CC` is also honored) |
-| `RHETSIM_SDK_PACKAGE_VERSION` | package, publish | SDK version (default `0.0.1`) |
+| `RHETSIM_SDK_PACKAGE_VERSION` | package, publish | SDK version (default `0.0.2`) |
 | `SCENARIO` | scenario, package, publish | scenario name (default `hello`) |
 | `REPO` | publish | GitHub repository for the release (default `SimuCircle/rhetsim-software-dev-platform`) |
 | `GH_TOKEN` | publish | token with `Contents: write` used by `--execute` |

@@ -8,7 +8,7 @@ source "$ROOT/scripts/lib/common.sh"
 source "$ROOT/scripts/lib/release_pack.sh"
 
 SCENARIO="${SCENARIO:-hello}"
-SDK_VERSION="${RHETSIM_SDK_PACKAGE_VERSION:-0.0.1}"
+SDK_VERSION="${RHETSIM_SDK_PACKAGE_VERSION:-0.0.2}"
 OUT_DIR="$DIST_DIR"
 FORCE=0
 while [ $# -gt 0 ]; do

@@ -30,7 +30,7 @@ dpc="d1111111111111111111111111111111111111111"
 rhetsim_commit="1111111111111111111111111111111111111111"
 
 mkdir -p "$fake/inputs" "$fake/work/env-9.9.9" \
-    "$fake/dist/rhetsim-riscv-virt-env9.9.9-sdk-hello-v0.0.1"
+    "$fake/dist/rhetsim-riscv-virt-env9.9.9-sdk-hello-v0.0.2"
 cat > "$fake/inputs/release.json" <<EOF
 {
   "version": "9.9.9",
@@ -42,14 +42,14 @@ cat > "$fake/work/env-9.9.9/state.json" <<'EOF'
 {"instance": "riscv-virt"}
 EOF
 
-pkg_dir="$fake/dist/rhetsim-riscv-virt-env9.9.9-sdk-hello-v0.0.1"
-archive="$fake/dist/rhetsim-riscv-virt-env9.9.9-sdk-hello-v0.0.1.tar.gz"
+pkg_dir="$fake/dist/rhetsim-riscv-virt-env9.9.9-sdk-hello-v0.0.2"
+archive="$fake/dist/rhetsim-riscv-virt-env9.9.9-sdk-hello-v0.0.2.tar.gz"
 write_manifest() {
     cat > "$pkg_dir/manifest.json" <<EOF
 {
   "instance": "riscv-virt",
   "scenario": "hello",
-  "sdk_version": "0.0.1",
+  "sdk_version": "0.0.2",
   "env_version": "9.9.9",
   "provenance": {"software_platform_commit": "$software_commit"}
 }
@@ -107,7 +107,7 @@ expect_failure() {
 log="$TMP/dry.log"
 out="$(run_publish "$log" "" 2>&1)"
 norm="$(printf '%s\n' "$out" | tr -s ' ')"
-printf '%s\n' "$norm" | grep -Fq "gh release create riscv-virt-sdk-hello-v0.0.1" ||
+printf '%s\n' "$norm" | grep -Fq "gh release create riscv-virt-sdk-hello-v0.0.2" ||
     fail "dry run missing release create command: $out"
 printf '%s\n' "$norm" | grep -Fq -- "--repo SimuCircle/rhetsim-software-dev-platform" ||
     fail "dry run missing canonical repo: $out"
@@ -124,7 +124,7 @@ expect_failure "--execute on a dirty tree" "working tree is dirty" \
 rm -f "$fake/scripts/dirty.txt"
 
 # --execute rejects mismatched manifest provenance.
-printf '{"instance":"riscv-virt","scenario":"hello","sdk_version":"0.0.1","env_version":"9.9.9","provenance":{"software_platform_commit":"%s"}}\n' \
+printf '{"instance":"riscv-virt","scenario":"hello","sdk_version":"0.0.2","env_version":"9.9.9","provenance":{"software_platform_commit":"%s"}}\n' \
     "0000000000000000000000000000000000000000" > "$pkg_dir/manifest.json"
 expect_failure "--execute with mismatched provenance" \
     "software_platform_commit" "$TMP/bad-prov.log" test --execute
@@ -147,9 +147,9 @@ write_manifest
 # --execute creates a missing release.
 log="$TMP/create.log"
 FAKE_GH_RELEASE_EXISTS=1 run_publish "$log" test --execute >/dev/null 2>&1
-grep -Fq "release view riscv-virt-sdk-hello-v0.0.1 --repo SimuCircle/rhetsim-software-dev-platform" "$log" ||
+grep -Fq "release view riscv-virt-sdk-hello-v0.0.2 --repo SimuCircle/rhetsim-software-dev-platform" "$log" ||
     fail "create path missing release view: $(cat "$log")"
-grep -Fq "release create riscv-virt-sdk-hello-v0.0.1 $archive $archive.sha256 --repo SimuCircle/rhetsim-software-dev-platform --target $software_commit" "$log" ||
+grep -Fq "release create riscv-virt-sdk-hello-v0.0.2 $archive $archive.sha256 --repo SimuCircle/rhetsim-software-dev-platform --target $software_commit" "$log" ||
     fail "create path missing release create: $(cat "$log")"
 grep -Fq "Provenance: software $software_commit, dev-platform $dpc, rhetsim $rhetsim_commit" "$log" ||
     fail "create path missing provenance notes: $(cat "$log")"
@@ -160,7 +160,7 @@ fi
 # --execute updates an existing release with --clobber.
 log="$TMP/upload.log"
 FAKE_GH_RELEASE_EXISTS=0 run_publish "$log" test --execute >/dev/null 2>&1
-grep -Fq "release upload riscv-virt-sdk-hello-v0.0.1 $archive $archive.sha256 --repo SimuCircle/rhetsim-software-dev-platform --clobber" "$log" ||
+grep -Fq "release upload riscv-virt-sdk-hello-v0.0.2 $archive $archive.sha256 --repo SimuCircle/rhetsim-software-dev-platform --clobber" "$log" ||
     fail "upload path missing release upload: $(cat "$log")"
 if grep -Fq "release create" "$log"; then
     fail "upload path unexpectedly created"

@@ -34,7 +34,7 @@ Examples:
   ./run.sh build riscv-virt kernel
   ./run.sh components
   ./run.sh scenario --scenario hello
-  ./run.sh package --sdk-version 0.0.1
+  ./run.sh package --sdk-version 0.0.2
   ./run.sh test --rhetsim-tarball PATH --env-tarball PATH
   ./run.sh consumer --version 0.3.4
 

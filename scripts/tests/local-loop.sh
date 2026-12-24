@@ -102,7 +102,8 @@ fi
 if [ "$failed" -eq 0 ]; then
     version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$INPUTS_DIR/release.json")"
     instance="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["instance"])' "$WORK_DIR/env-$version/state.json")"
-    pkg_name="rhetsim-$instance-env$version-sdk-hello-v0.0.1"
+    sdk_version="${RHETSIM_SDK_PACKAGE_VERSION:-0.0.2}"
+    pkg_name="rhetsim-$instance-env$version-sdk-hello-v$sdk_version"
     archive="$DIST_DIR/$pkg_name.tar.gz"
     extract="$report_dir/extract"
     run_step verify bash -c '
