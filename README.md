@@ -24,8 +24,9 @@ software (OpenSBI/Linux/initramfs) around the downloaded binary.
 - The consumer CI downloads released assets from GitHub and runs the same
   loop end to end; see [Consumer CI](#consumer-ci).
 - The first SDK is `riscv-virt` / `hello`, env `0.3.3`, SDK `0.0.1`.
-- Actual GitHub releases require `gh auth login` and an explicit user
-  request; this repository's scripts never push or create releases.
+- Publishing is dry-run by default. Actual GitHub Releases require an explicit
+  `--execute` (with `GH_TOKEN` and a clean tree) or the consumer workflow's
+  `publish=true` opt-in; the default commands never create releases.
 
 ## Prerequisites
 
@@ -60,6 +61,7 @@ software (OpenSBI/Linux/initramfs) around the downloaded binary.
 ./run.sh scenario --scenario hello   # compile, boot and verify the scenario
 ./run.sh package --sdk-version 0.0.1 # package the scenario SDK
 ./run.sh publish                     # dry-run the GitHub release
+./run.sh publish --execute           # publish (requires GH_TOKEN, clean tree)
 ```
 
 `./run.sh test` runs the whole chain (the local release loop) and writes
@@ -77,7 +79,7 @@ through, and `./run.sh <command> --help` shows the underlying usage.
 | `components` | `scripts/build-component.sh --list` | list buildable/provided components |
 | `scenario` (`build-scenario`) | `scripts/build-scenario.sh` | compile and boot a scenario |
 | `package` | `scripts/package-sdk.sh` | package the scenario SDK |
-| `publish` | `scripts/publish-sdk.sh` | dry-run the SDK release |
+| `publish` | `scripts/publish-sdk.sh` | dry-run the SDK release by default; `--execute` publishes it |
 | `test` (`loop`) | `scripts/tests/local-loop.sh` | run the local release loop |
 | `consumer` (`consumer-ci`) | `scripts/tests/consumer-ci.sh` | download GitHub release assets and run the consumer CI loop |
 
@@ -127,8 +129,13 @@ content-addressed caches. They do not relink the instance; run
   simulator, sysroot, env, scripts, tools, platforms, scenario, `run.sh`,
   `build.sh`, `manifest.json` and checksums; the archive is deterministic
   (sorted tar, owner 0, fixed mtime, `gzip -n`).
-- **publish**: prints the `gh release create` command for
-  tag `<instance>-sdk-<scenario>-v<sdk>`; it never executes it.
+- **publish**: verifies the archive checksum and manifest (`instance`,
+  `scenario`, `sdk_version`, `env_version`). By default it prints the
+  `gh release create` command for tag `<instance>-sdk-<scenario>-v<sdk>` and
+  never executes it. `--execute` additionally requires a clean working tree,
+  `provenance.software_platform_commit == git HEAD`, `gh` and `GH_TOKEN`; it
+  creates the release or uploads to an existing release with `--clobber`, and
+  includes component provenance in the release notes.
 
 ## Local loop
 
@@ -144,7 +151,8 @@ It verifies both assets, builds the SDK development environment, compiles
 and boots `hello`, packages
 `rhetsim-riscv-virt-env0.3.3-sdk-hello-v0.0.1.tar.gz`, verifies the
 extracted bundle, and dry-runs publication. Evidence is written to
-`logs/local-loop/local-loop.{json,md}`.
+`logs/local-loop/local-loop.{json,md}`. Add `--publish` (with `GH_TOKEN` and
+a clean tree) to replace the dry-run step with `publish-sdk.sh --execute`.
 
 ## Consumer CI
 
@@ -153,10 +161,14 @@ extracted bundle, and dry-runs publication. Evidence is written to
 `SimuCircle/rhetsim-dev-platform` (`rhetsim-sdk-env-<version>.tar.gz`),
 verifies checksums/manifests, builds the env, compiles and boots `hello`,
 packages the SDK, verifies the extracted bundle and runs the publish dry run.
-It runs in the `ghcr.io/simucircle/rhetsim-dev-platform:latest` container
-(which provides the cross toolchain and musl sysroot), caches component
-sources under `work/sources`, and uploads `logs/local-loop/` plus
-`inputs/release.json` as artifacts.
+A `workflow_dispatch` with `publish=true` (or a `repository_dispatch` payload
+with `"publish": true`) additionally installs `gh` in the container and runs
+the real publish with the job's `GITHUB_TOKEN` (`contents: write`); the
+default remains a dry run. It runs in the
+`ghcr.io/simucircle/rhetsim-dev-platform:latest` container (which provides
+the cross toolchain and musl sysroot), caches component sources under
+`work/sources`, and uploads `logs/local-loop/` plus `inputs/release.json` as
+artifacts.
 
 The same flow can be run locally (for example against a mirror via
 `RHETSIM_RELEASE_BASE_URL`):
@@ -225,7 +237,8 @@ logs/             local loop evidence (gitignored)
 | `RHETSIM_TOOLCHAIN_SYSROOT` | env | explicit musl sysroot (fallback after shared cache; `NPU_CC` is also honored) |
 | `RHETSIM_SDK_PACKAGE_VERSION` | package, publish | SDK version (default `0.0.1`) |
 | `SCENARIO` | scenario, package, publish | scenario name (default `hello`) |
-| `REPO` | publish | GitHub repository for the dry run |
+| `REPO` | publish | GitHub repository for the release (default `SimuCircle/rhetsim-software-dev-platform`) |
+| `GH_TOKEN` | publish | token with `Contents: write` used by `--execute` |
 
 ## Documentation
 

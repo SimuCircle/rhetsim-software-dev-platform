@@ -20,9 +20,9 @@ Commands:
   components        list buildable/provided components
   scenario [opts]   compile and boot a scenario
   package [opts]    package the scenario SDK
-  publish [opts]    dry-run publication of the packaged SDK
+  publish [opts]    dry-run publication of the packaged SDK; --execute publishes
   test [opts]       run the local release loop (fetch -> build -> scenario ->
-                    package -> verify -> dry-run publish)
+                    package -> verify -> dry-run or --publish)
   consumer [opts]   download released assets from GitHub and run the consumer CI loop
   help              show this help
 

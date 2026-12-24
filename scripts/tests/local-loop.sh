@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Local SDK loop: fetch release assets -> build env -> run scenario ->
-# package the SDK -> verify the packaged bundle -> dry-run publication.
+# package the SDK -> verify the packaged bundle -> dry-run or publish.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=scripts/lib/common.sh
@@ -8,6 +8,7 @@ source "$ROOT/scripts/lib/common.sh"
 
 REFRESH=0
 SKIP_BUILD=0
+PUBLISH=0
 STEP_TIMEOUT="${SDK_LOOP_STEP_TIMEOUT:-3600}"
 VERSION=""
 FROM_GITHUB=0
@@ -20,6 +21,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --refresh) REFRESH=1; shift ;;
         --skip-build) SKIP_BUILD=1; shift ;;
+        --publish) PUBLISH=1; shift ;;
         --step-timeout) STEP_TIMEOUT="$2"; shift 2 ;;
         --step-timeout=*) STEP_TIMEOUT="${1#*=}"; shift ;;
         --version) VERSION="$2"; shift 2 ;;
@@ -36,10 +38,11 @@ while [ $# -gt 0 ]; do
         --env-tarball) ENV_TARBALL="$2"; shift 2 ;;
         --env-tarball=*) ENV_TARBALL="${1#*=}"; shift ;;
         --help|-h)
-            echo "usage: $0 [--refresh] [--skip-build] [--step-timeout SEC]"
+            echo "usage: $0 [--refresh] [--skip-build] [--publish] [--step-timeout SEC]"
             echo "          [--version VER] [--from-github] [--cli-repo OWNER/REPO]"
             echo "          [--env-repo OWNER/REPO] [--release-base-url URL]"
             echo "          [--rhetsim-tarball PATH] [--env-tarball PATH]"
+            echo "  --publish publishes the packaged SDK instead of the dry run"
             exit 0
             ;;
         *) die "unknown argument: $1" ;;
@@ -149,7 +152,11 @@ PY
         "$WORK_DIR/env-$version/scenario-hello/initrd.cpio"
 fi
 if [ "$failed" -eq 0 ]; then
-    run_step publish_dry_run "$ROOT/scripts/publish-sdk.sh"
+    if [ "$PUBLISH" -eq 1 ]; then
+        run_step publish_sdk "$ROOT/scripts/publish-sdk.sh" --execute
+    else
+        run_step publish_dry_run "$ROOT/scripts/publish-sdk.sh"
+    fi
 fi
 
 python3 - "$report_dir" "$steps_file" "$INPUTS_DIR/release.json" <<'PY'
