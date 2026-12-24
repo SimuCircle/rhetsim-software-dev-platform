@@ -87,6 +87,7 @@ jobs:
           gh --version
 
       - name: Download release assets and run consumer loop
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
