@@ -28,7 +28,7 @@ Commands:
 
 Examples:
   ./run.sh fetch --rhetsim-tarball PATH --env-tarball PATH
-  ./run.sh fetch --from-github --version 0.3.4
+  ./run.sh fetch --from-github --version 0.0.8
   ./run.sh build
   ./run.sh build riscv-virt
   ./run.sh build riscv-virt kernel
@@ -36,7 +36,7 @@ Examples:
   ./run.sh scenario --scenario hello
   ./run.sh package --sdk-version 0.0.2
   ./run.sh test --rhetsim-tarball PATH --env-tarball PATH
-  ./run.sh consumer --version 0.3.4
+  ./run.sh consumer --version 0.0.8
 
 Options are passed through to the underlying script; use
 `./run.sh <command> --help` for its detailed usage.
